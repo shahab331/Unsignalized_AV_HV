@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/shahab331/Unsignalized_AV_HV/see_scenario_v1.schema.json",
+  "title": "SEE-Scenario v1",
+  "description": "Unified, replayable representation of an interaction scenario at an unsignalized intersection, mined by the Scenario Extraction Engine from the Waymo Open Motion Dataset, the Lyft Level 5 Motion Prediction Dataset, or Argoverse 2.",
+  "type": "object",
+  "required": ["scenario_id", "dataset", "intersection_type", "centre", "radius", "map_graph", "trajectories", "conflicts", "behaviours", "surrogates", "replay"],
+  "properties": {
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^(waymo|lyft|argoverse2)__[A-Za-z0-9\\-_]+__[A-Za-z0-9\\-_]+__[0-9]+$"
+    },
+    "dataset": {
+      "type": "string",
+      "enum": ["waymo", "lyft", "argoverse2"]
+    },
+    "intersection_type": {
+      "type": "string",
+      "enum": ["U4S", "U4Y", "U3", "UR"],
+      "description": "U4S = 4-leg all-way stop, U4Y = 4-leg yield, U3 = T-junction, UR = roundabout-adjacent."
+    },
+    "centre": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[x, y] ENU coordinates of the intersection centre, in metres."
+    },
+    "radius": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Radius of the intersection polygon, in metres."
+    },
+    "map_graph": {
+      "type": "object",
+      "required": ["nodes", "edges"],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "geometry"],
+            "properties": {
+              "id": { "type": "string" },
+              "type": {
+                "type": "string",
+                "enum": ["lane", "crosswalk", "stop_sign", "yield_sign", "road_edge", "ped_crossing"]
+              },
+              "geometry": {
+                "description": "Polyline or polygon in ENU coordinates.",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": { "type": "number" },
+                  "minItems": 2,
+                  "maxItems": 3
+                }
+              },
+              "attributes": {
+                "type": "object",
+                "properties": {
+                  "lane_type": { "type": "string" },
+                  "speed_limit": { "type": "number" },
+                  "traffic_control": { "type": ["string", "null"] }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["src", "dst", "type"],
+            "properties": {
+              "src": { "type": "string" },
+              "dst": { "type": "string" },
+              "type": {
+                "type": "string",
+                "enum": ["successor", "predecessor", "left", "right", "crosses", "contains"]
+              },
+              "attributes": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "trajectories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "class", "timestamps", "pose", "velocity", "extent", "intersection_id"],
+        "properties": {
+          "id": { "type": "string" },
+          "class": {
+            "type": "string",
+            "enum": ["VEH-AV", "VEH-HV", "VRU-PED", "VRU-CYC"]
+          },
+          "timestamps": {
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "pose": {
+            "description": "[ (x, y, ψ) ] in ENU coordinates.",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "type": "number" },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "velocity": {
+            "description": "[ (vx, vy) ] in m/s.",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "type": "number" },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "acceleration": {
+            "description": "[ (ax, ay) ] in m/s^2.",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "type": "number" },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "extent": {
+            "description": "[length, width, height] in metres.",
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "intersection_id": { "type": "string" },
+          "dataset": {
+            "type": "string",
+            "enum": ["waymo", "lyft", "argoverse2"]
+          },
+          "scenario_id": { "type": "string" },
+          "agent_native_id": { "type": ["string", "integer"] }
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["first_agent_id", "second_agent_id", "conflict_type", "first_time_at_conflict_point", "second_time_at_conflict_point"],
+        "properties": {
+          "first_agent_id": { "type": "string" },
+          "second_agent_id": { "type": "string" },
+          "conflict_type": {
+            "type": "string",
+            "enum": ["CROSS", "MERGE", "FOLLOW", "YIELD"]
+          },
+          "first_time_at_conflict_point": { "type": "number" },
+          "second_time_at_conflict_point": { "type": "number" },
+          "PET": { "type": "number" },
+          "TTC_min": { "type": "number" },
+          "TA_min": { "type": "number" },
+          "delta_v_min": { "type": "number" },
+          "leader": { "type": "string" },
+          "follower": { "type": "string" }
+        }
+      }
+    },
+    "behaviours": {
+      "type": "object",
+      "description": "Map from agent_id to behavioural-label record.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "driver_style": {
+            "type": "string",
+            "enum": ["aggressive", "normal", "cautious"]
+          },
+          "vru_intent": {
+            "type": "string",
+            "enum": ["crossing", "waiting", "jaywalking", "cycling-with-flow", "cycling-against-flow"]
+          },
+          "conflict_resolution": {
+            "type": "string",
+            "enum": ["AV-yielded", "HV-yielded", "VRU-yielded", "negotiated", "near-miss"]
+          },
+          "svo_angle_deg": { "type": "number" }
+        }
+      }
+    },
+    "surrogates": {
+      "type": "object",
+      "properties": {
+        "PET_min": { "type": "number" },
+        "TTC_min": { "type": "number" },
+        "TA_min": { "type": "number" },
+        "max_deceleration": { "type": "number" },
+        "jerk_rms": { "type": "number" }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "required": ["dt", "duration_s", "ego_id"],
+      "properties": {
+        "dt": { "type": "number", "const": 0.1 },
+        "duration_s": { "type": "number" },
+        "ego_id": { "type": "string" },
+        "stackelberg_assignment": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "[leader_id, follower_id] per detected conflict."
+          }
+        }
+      }
+    }
+  }
+}
